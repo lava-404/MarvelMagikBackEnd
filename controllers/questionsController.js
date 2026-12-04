@@ -29,8 +29,12 @@ const generateQuestions = async (req, res) => {
   lastRequestTime = now;
 
   try {
-    const model = genAI.getGenerativeModel({ model: "models/gemini-1.5-flash" });
+    if (!apiKey) {
+      console.error("Missing API_SECRET_KEY environment variable");
+      return res.status(500).json({ error: "Question generation is not configured." });
+    }
 
+    const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
     const selectedScene = chaoticScenes[Math.floor(Math.random() * chaoticScenes.length)];
 
     const prompt = `
@@ -46,17 +50,16 @@ Your job:
 
 Guidelines for the options:
 - Give 4 answers — keep them short, funny, and unhinged.
-- Each answer maps to EXACTLY 3 traits:  
-  Leader, Chaotic, Loner, Sassy, Loyal, Strategist, Rebellious, Empath, Aggressive, Optimist, Vengeful, Goofy, Caretaker, Mystic  
+- Each answer maps to EXACTLY 3 traits:
+  Leader, Chaotic, Loner, Sassy, Loyal, Strategist, Rebellious, Empath, Aggressive, Optimist, Vengeful, Goofy, Caretaker, Mystic
   (These map to: Captain America, Loki, Winter Soldier, Iron Man, Spider-Man, Doctor Strange, Deadpool, Wanda Maximoff, Wolverine, Ant-Man, Killmonger, Star-Lord, Aunt May, Moon Knight respectively)
-
-- Answers should be weirdly specific, like:  
-  “Fake cry until Nick Fury adopts you” or  
-  “Smirk, roast his boots, and vanish in glitter.”
+- Answers should be weirdly specific, like:
+  "Fake cry until Nick Fury adopts you" or
+  "Smirk, roast his boots, and vanish in glitter."
 
 Keep everything fun, snappy, and Gen-Z meme-coded. Absolutely no jargon or long explanations.
 
-Example Output Format: 
+Return ONLY valid JSON, without Markdown fences, matching this shape:
 {
   "question": "Loki dares you to crash a villain brunch. What's your move?",
   "options": [
@@ -85,17 +88,11 @@ Example Output Format:
     `;
 
     const result = await model.generateContent({
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: prompt }],
-        },
-      ],
+      contents: [{ role: "user", parts: [{ text: prompt }] }]
     });
 
     const text = result.response.text();
     res.json({ reply: text });
-
   } catch (err) {
     console.error("Gemini Error:", err.message || err);
     res.status(500).json({ error: "Nexus Oracle tripped over the Bifrost. 🌀" });
