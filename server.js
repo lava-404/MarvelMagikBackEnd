@@ -1,31 +1,29 @@
-const express = require('express')
-const app = express();
-const cors = require('cors')
-const questionsRoute = require('./routes/questionsRoute')
-const SignupRoute = require('./routes/SignupRoute')
-const SummaryRoute = require('./routes/SummaryRoute.js')
 require('dotenv').config();
+const express = require('express');
+const app = express();
+const cors = require('cors');
 const mongoose = require('mongoose');
 
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => console.log("MongoDB connected"))
-.catch((err) => console.error("MongoDB connection error:", err));
-
+const questionsRoute = require('./routes/questionsRoute');
+const SignupRoute = require('./routes/SignupRoute');
+const SummaryRoute = require('./routes/SummaryRoute.js');
 
 app.use(cors());
-app.use(express.json())
+app.use(express.json());
 
-app.use('/questions', questionsRoute )
-app.use('/signup', SignupRoute )
-app.use('/summary', SummaryRoute )
+app.use('/questions', questionsRoute);
+app.use('/signup', SignupRoute);
+app.use('/summary', SummaryRoute);
 
-app.get('/' ,(req, res)=>{
-  res.send("home")
-})
+app.get('/', (req, res) => {
+  res.send('Marvel Magik API is running');
+});
 
-app.listen(5667, ()=>{
-  console.log("App listening on port 5667");
-})
+const PORT = process.env.PORT || 5667;
+app.listen(PORT, () => {
+  console.log(`App listening on port ${PORT}`);
+});
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch((err) => console.error('MongoDB connection error:', err.message || err));
